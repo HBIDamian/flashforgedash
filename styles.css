@@ -1,0 +1,89 @@
+/* FlashforgeDash - Custom Styles */
+
+/* Spinner animation */
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+.animate-spin {
+    animation: spin 1s linear infinite;
+}
+
+/* Global scrollbar styling */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+::-webkit-scrollbar-thumb {
+    background-color: #cbd5e1;
+    border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background-color: #94a3b8;
+}
+.dark ::-webkit-scrollbar-thumb,
+.dark::-webkit-scrollbar-thumb {
+    background-color: #334155;
+}
+.dark ::-webkit-scrollbar-thumb:hover,
+.dark::-webkit-scrollbar-thumb:hover {
+    background-color: #475569;
+}
+::-webkit-scrollbar-corner {
+    background: transparent;
+}
+
+/* Custom scrollbars - thin variant */
+.scrollbar-thin::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+.scrollbar-thin::-webkit-scrollbar-track {
+    background: transparent;
+}
+.scrollbar-thin::-webkit-scrollbar-thumb {
+    background-color: #cbd5e1;
+    border-radius: 20px;
+}
+.dark .scrollbar-thin::-webkit-scrollbar-thumb {
+    background-color: #475569;
+}
+.scrollbar-thin::-webkit-scrollbar-thumb:hover {
+    background-color: #94a3b8;
+}
+.dark .scrollbar-thin::-webkit-scrollbar-thumb:hover {
+    background-color: #64748b;
+}
+
+/* Base button animations */
+button:active:not(:disabled) {
+    transform: scale(0.97);
+}
+
+/* Theme Toggle */
+.theme-transition {
+    transition: background-color 0.3s, border-color 0.3s, color 0.3s;
+}
+
+/* Colored log outputs override */
+.status-log-entry { margin: 0.15rem 0; word-break: break-all; }
+.status-log-success { color: #34d399 !important; }  /* emerald-400 */
+.status-log-error { color: #f87171; }    /* red-400 */
+.status-log-warning { color: #fbbf24; }  /* amber-400 */
+.status-log-info { color: #60a5fa; }     /* blue-400 */
+
+/* Dynamic Connection Styles for Badge */
+#connectionStatus.connected {
+    background-color: rgb(236 253 245 / 1);
+    border-color: rgb(167 243 208 / 1);
+}
+.dark #connectionStatus.connected {
+    background-color: rgb(6 78 59 / 0.3);
+    border-color: rgb(4 120 87 / 0.5);
+}
+#connectionStatus.connected .connection-indicator .absolute { background-color: #34d399 !important; }
+#connectionStatus.connected .connection-indicator .relative { background-color: #10b981 !important; }
+#connectionStatus.connected .connection-text { color: #059669 !important; }
+.dark #connectionStatus.connected .connection-text { color: #34d399; }

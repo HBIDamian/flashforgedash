@@ -1,0 +1,21 @@
+# Icon Generation Script
+# This script can be used to generate different sized PNGs from the SVG
+# You can use online converters or tools like Inkscape to convert the SVG to PNG and ICO
+
+# For Windows executable, we need:
+# - icon.ico (16x16, 32x32, 48x48, 256x256)
+# - icon.png (512x512 for high DPI)
+
+# Online converters you can use:
+# 1. https://convertio.co/svg-ico/ - for SVG to ICO conversion
+# 2. https://www.icoconverter.com/ - for PNG to ICO conversion
+# 3. https://ezgif.com/svg-to-png - for SVG to PNG conversion
+
+echo "Please convert the icon.svg file to the following formats:"
+echo "1. icon.ico (multi-size: 16x16, 32x32, 48x48, 256x256)"
+echo "2. icon-512.png (512x512)"
+echo "3. icon-256.png (256x256)"
+echo "4. icon-128.png (128x128)"
+echo "5. icon-64.png (64x64)"
+echo "6. icon-32.png (32x32)"
+echo "7. icon-16.png (16x16)"
