@@ -6,7 +6,6 @@ class FlashforgeMonitorGUI {
         this.isModelOperationInProgress = false;
         this.lastConnectionState = false;
         this._isConnecting = false;
-        this.pendingUploadAction = 'upload';
         this.isDeviceDiscoveryInProgress = false;
         this.discoveredDevices = [];
         this._loadedModels = [];
@@ -67,8 +66,7 @@ class FlashforgeMonitorGUI {
 
         // Model management buttons
         document.getElementById('refreshModelsBtn').addEventListener('click', () => this.refreshModels());
-        document.getElementById('uploadModelBtn').addEventListener('click', () => this.openModelFilePicker(false));
-        document.getElementById('uploadPrintModelBtn').addEventListener('click', () => this.openModelFilePicker(true));
+        document.getElementById('uploadModelBtn').addEventListener('click', () => this.openModelFilePicker());
         document.getElementById('modelFileInput').addEventListener('change', (event) => this.handleModelFileSelected(event));
         document.getElementById('printerModelsList').addEventListener('click', (event) => this.handleModelListClick(event));
         document.getElementById('modelSearchInput').addEventListener('input', () => this.renderModelList(this._loadedModels));
@@ -78,6 +76,13 @@ class FlashforgeMonitorGUI {
         document.getElementById('printConfirmCancelBtn').addEventListener('click', () => this.closePrintConfirmModal());
         document.getElementById('printConfirmStartBtn').addEventListener('click', () => this.confirmPrint());
         document.getElementById('printConfirmModal').addEventListener('click', (event) => this.handlePrintConfirmBackdropClick(event));
+
+        // Connection error modal
+        document.getElementById('closeConnectionErrorModalBtn').addEventListener('click', () => this.closeConnectionErrorModal());
+        document.getElementById('connectionErrorDismissBtn').addEventListener('click', () => this.closeConnectionErrorModal());
+        document.getElementById('connectionErrorModal').addEventListener('click', (event) => {
+            if (event.target === event.currentTarget) this.closeConnectionErrorModal();
+        });
 
         // Save settings when changed
         document.getElementById('printerIp').addEventListener('change', () => this.saveSettings());
@@ -327,12 +332,14 @@ class FlashforgeMonitorGUI {
                 this.updateModelControls(true);
             } else {
                 this.addToLog(`❌ Failed to connect to printer at ${settings.ip}:${settings.port}`);
+                this.showConnectionErrorModal(`Could not connect to ${settings.ip}:${settings.port}`);
                 this.updateConnectionStatus(false);
                 this.lastConnectionState = false;
                 this.updateModelControls(false);
             }
         } catch (error) {
             this.addToLog(`❌ Connection test failed: ${error.message}`);
+            this.showConnectionErrorModal(error.message);
             this.updateConnectionStatus(false);
             this.lastConnectionState = false;
             this.updateModelControls(false);
@@ -436,7 +443,7 @@ class FlashforgeMonitorGUI {
 
     updateModelControls(connected) {
         const shouldDisable = !connected || this.isModelOperationInProgress;
-        const topLevelButtons = ['refreshModelsBtn', 'uploadModelBtn', 'uploadPrintModelBtn'];
+        const topLevelButtons = ['refreshModelsBtn', 'uploadModelBtn'];
 
         topLevelButtons.forEach((buttonId) => {
             const button = document.getElementById(buttonId);
@@ -598,14 +605,13 @@ class FlashforgeMonitorGUI {
         this.updateModelControls(this.lastConnectionState);
     }
 
-    openModelFilePicker(printAfterUpload) {
+    openModelFilePicker() {
         const settings = this.getConnectionSettings();
         if (!settings.ip) {
             this.addToLog('⚠️ Please enter a printer IP address');
             return;
         }
 
-        this.pendingUploadAction = printAfterUpload ? 'upload-and-print' : 'upload';
         const fileInput = document.getElementById('modelFileInput');
         fileInput.value = '';
         fileInput.click();
@@ -623,24 +629,7 @@ class FlashforgeMonitorGUI {
             return;
         }
 
-        const printAfterUpload = this.pendingUploadAction === 'upload-and-print';
         event.target.value = '';
-
-        if (printAfterUpload) {
-            // Show confirmation modal before uploading + printing
-            this.openPrintConfirmModal({
-                name: selectedFile.name,
-                display_name: selectedFile.name,
-                size: this._formatFileSize(selectedFile.size),
-                thumbnail_data_url: '',
-                source: 'upload',
-                filePath,
-                fileName: selectedFile.name
-            });
-            return;
-        }
-
-        // Plain upload — no modal
         await this._doUpload(filePath, selectedFile.name);
     }
 
@@ -773,6 +762,21 @@ class FlashforgeMonitorGUI {
         modal.classList.remove('flex');
         document.body.classList.remove('overflow-hidden');
         this._pendingPrintModel = null;
+    }
+
+    showConnectionErrorModal(message) {
+        document.getElementById('connectionErrorMessage').textContent = message;
+        const modal = document.getElementById('connectionErrorModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        document.body.classList.add('overflow-hidden');
+    }
+
+    closeConnectionErrorModal() {
+        const modal = document.getElementById('connectionErrorModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        document.body.classList.remove('overflow-hidden');
     }
 
     handlePrintConfirmBackdropClick(event) {
@@ -1096,6 +1100,12 @@ class FlashforgeMonitorGUI {
         this.updateTemperatureCard('nozzleTempCard', 'nozzleTemp', status.nozzle_temp, 'nozzle');
         const progressValue = this.parseProgressValue(status.progress);
         document.getElementById('printProgress').textContent = progressValue === null ? '--' : progressValue.toFixed(1);
+        const layersEl = document.getElementById('printLayers');
+        if (status.current_layer != null && status.total_layers != null) {
+            layersEl.textContent = `Layer: ${status.current_layer}/${status.total_layers}`;
+        } else {
+            layersEl.textContent = 'Layer: --/--';
+        }
         document.getElementById('lastUpdated').textContent = status.timestamp;
 
         // Update machine info (M115 data)

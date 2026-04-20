@@ -1450,6 +1450,13 @@ class FlashforgeMonitor {
       }
     }
 
+    // Extract layer info
+    const layerMatch = response.match(/Layer:\s*(\d+)\/(\d+)/i);
+    if (layerMatch) {
+      progressData.current_layer = parseInt(layerMatch[1]);
+      progressData.total_layers = parseInt(layerMatch[2]);
+    }
+
     return progressData;
   }
 

@@ -65,7 +65,6 @@
       ],
       "icon": "assets/icon.ico",
       "requestedExecutionLevel": "asInvoker",
-      "publisherName": "FlashforgeDash",
       "fileAssociations": []
     },
     "mac": {
